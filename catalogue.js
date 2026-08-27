@@ -57,18 +57,28 @@
 
   let query = '';
   let brand = '';
+  /* Au repos, la liste complete est repliee sur une seule rangee desktop :
+     4 modeles plus la carte "+N modeles" qui occupe la 5e colonne. */
+  const COLLAPSED = 4;
+  let expanded = false;
 
   const hitsQuery = m => !query || (m.name + ' ' + m.brand).includes(query);
   const hitsBrand = m => !brand || m.brand === brand;
 
   function render() {
     const filtering = Boolean(query || brand);
-    let shown = 0;
+    /* Replie seulement au repos : des qu'on cherche, on montre tout ce qui
+       correspond, sinon on cacherait des resultats demandes explicitement. */
+    const collapsed = !filtering && !expanded;
+    let matched = 0;   // ce qui correspond au filtre
+    let shown   = 0;   // ce qui est reellement affiche
 
     for (const m of pool) {
       const ok = hitsQuery(m) && hitsBrand(m);
-      m.el.hidden = !ok;
-      if (ok) shown++;
+      if (ok) matched++;
+      const visible = ok && (!collapsed || matched <= COLLAPSED);
+      m.el.hidden = !visible;
+      if (visible) shown++;
     }
 
     /* Les compteurs de puces suivent la recherche en cours : ils disent
@@ -88,24 +98,25 @@
 
     if (eyebrow) {
       eyebrow.textContent = filtering
-        ? (shown === 0 ? 'Aucun resultat'
-                       : shown + (shown > 1 ? ' modeles trouves' : ' modele trouve'))
+        ? (matched === 0 ? 'Aucun resultat'
+                         : matched + (matched > 1 ? ' modeles trouves' : ' modele trouve'))
         : eyebrowIdle;
     }
 
-    /* La carte "+N modeles" ne s'affiche que quand elle porte une info :
-       quand le filtre courant masque des modeles, et elle les ramene. */
+    /* La carte "+N modeles" est un "voir plus", pas un reset.
+       Elle n'apparait donc jamais pendant une recherche : proposer d'afficher
+       ce que l'utilisateur vient d'exclure irait contre son intention. */
     if (allCard) {
-      const hidden = pool.length - shown;
-      allCard.hidden = hidden === 0;
+      const rest = collapsed ? matched - shown : 0;
+      allCard.hidden = rest <= 0;
       const n = allCard.querySelector('.catalog_all-count');
       const l = allCard.querySelector('.catalog_all-link');
-      if (n) n.textContent = '+' + hidden + (hidden > 1 ? ' modeles' : ' modele');
-      if (l) l.textContent = 'Voir tous les modeles';
+      if (n) n.textContent = '+' + rest + (rest > 1 ? ' modeles' : ' modele');
+      if (l) l.textContent = 'Voir la liste complete';
     }
 
-    if (empty) empty.classList.toggle('is-visible', shown === 0);
-    allBand.hidden = shown === 0;
+    if (empty) empty.classList.toggle('is-visible', matched === 0);
+    allBand.hidden = matched === 0;
     if (clearBtn) clearBtn.classList.toggle('is-visible', query !== '');
   }
 
@@ -152,7 +163,9 @@
   }
 
   if (emptyBtn) emptyBtn.addEventListener('click', () => resetAll(true));
-  if (allCard)  allCard.addEventListener('click', e => { e.preventDefault(); resetAll(false); });
+    /* Deplier est un aller simple pour la session : re-replier tout seul apres
+     une recherche effacee serait vecu comme une perte de contexte. */
+  if (allCard) allCard.addEventListener('click', e => { e.preventDefault(); expanded = true; render(); });
 
   render();
 })();

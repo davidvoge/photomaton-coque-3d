@@ -32,8 +32,8 @@ Le module a besoin d'un import map dans le `<head>` de la page, car les addons T
 Puis, dans la section :
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v2/scene.js"></script>
-<script defer src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v2/catalogue.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v3/scene.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v3/catalogue.js"></script>
 ```
 
 Le `.glb` est résolu relativement à `scene.js` via `import.meta.url`, il n'y a donc rien d'autre à câbler.
@@ -44,7 +44,7 @@ jsDelivr met en cache de façon agressive. On publie par tag, jamais sur `@main`
 
 ```bash
 git add -A && git commit -m "..."
-git tag v3 && git push origin main --tags
+git tag v4 && git push origin main --tags
 ```
 
 Puis remplacer le tag dans les Embed Webflow.
