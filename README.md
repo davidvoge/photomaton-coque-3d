@@ -8,6 +8,7 @@ Servis gratuitement par jsDelivr depuis ce dépôt public.
 
 | Fichier | Rôle |
 |---|---|
+| `catalogue.js` | Recherche et filtre par marque du catalogue de modeles (script classique, pas un module). |
 | `scene.js` | Module ES Three.js : scène, coque, rouleau de texte. Lit les moments dans le DOM (Collection List Webflow). |
 | `iphone-17-pro-fast-normal.glb` | Modèle iPhone 17 Pro. |
 | `coque-3d-desktop-1440.mp4` | Rendu de repli desktop. |
@@ -31,7 +32,8 @@ Le module a besoin d'un import map dans le `<head>` de la page, car les addons T
 Puis, dans la section :
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v1/scene.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v2/scene.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v2/catalogue.js"></script>
 ```
 
 Le `.glb` est résolu relativement à `scene.js` via `import.meta.url`, il n'y a donc rien d'autre à câbler.
@@ -42,7 +44,7 @@ jsDelivr met en cache de façon agressive. On publie par tag, jamais sur `@main`
 
 ```bash
 git add -A && git commit -m "..."
-git tag v2 && git push origin main --tags
+git tag v3 && git push origin main --tags
 ```
 
-Puis remplacer `@v1` par `@v2` dans l'Embed Webflow.
+Puis remplacer le tag dans les Embed Webflow.
