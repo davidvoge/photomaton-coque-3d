@@ -23,7 +23,8 @@
   const input    = root.querySelector('.catalog_input');
   const clearBtn = root.querySelector('.catalog_clear');
   const empty    = root.querySelector('.catalog_empty');
-  const emptyBtn = root.querySelector('.catalog_empty-reset');
+  const emptyTitle = root.querySelector('.catalog_empty-title');
+  const suggestEls = [...root.querySelectorAll('.catalog_suggest-item')];
   const bands    = [...root.querySelectorAll('.catalog_band')];
   const popBand  = bands[0] || null;   // "Les plus imprimes"
   const allBand  = bands[1] || null;   // le pool complet
@@ -56,6 +57,7 @@
   });
 
   let query = '';
+  let raw   = '';   // la frappe telle quelle, pour la reafficher a l'utilisateur
   let brand = '';
   /* Au repos, la liste complete est repliee sur une seule rangee desktop :
      4 modeles plus la carte "+N modeles" qui occupe la 5e colonne. */
@@ -115,7 +117,16 @@
       if (l) l.textContent = 'Voir la liste complete';
     }
 
-    if (empty) empty.classList.toggle('is-visible', matched === 0);
+    if (empty) {
+      empty.classList.toggle('is-visible', matched === 0);
+      /* Reprendre la requete mot pour mot : l'utilisateur voit ce que le site a
+         compris, ce qui rend la faute de frappe evidente sans le culpabiliser. */
+      if (emptyTitle) {
+        emptyTitle.textContent = raw
+          ? 'Aucun modele ne correspond a \u00ab\u00a0' + raw + '\u00a0\u00bb'
+          : 'Aucun modele ne correspond';
+      }
+    }
     allBand.hidden = matched === 0;
     if (clearBtn) clearBtn.classList.toggle('is-visible', query !== '');
   }
@@ -126,26 +137,20 @@
     clearTimeout(timer);
     /* 120 ms : assez court pour rester instantane a la frappe, assez long
        pour ne pas recalculer a chaque touche sur un gros catalogue. */
-    timer = setTimeout(() => { query = norm(input.value); render(); }, 120);
+    timer = setTimeout(() => { raw = input.value.trim(); query = norm(raw); render(); }, 120);
   };
 
-  function resetAll(focus) {
-    query = ''; brand = '';
-    if (input) input.value = '';
-    render();
-    if (focus && input) input.focus();
-  }
 
   if (input) {
     input.addEventListener('input', onType);
     input.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { e.preventDefault(); input.value = ''; query = ''; render(); }
+      if (e.key === 'Escape') { e.preventDefault(); input.value = ''; raw = ''; query = ''; render(); }
       if (e.key === 'Enter')  e.preventDefault();   // pas de soumission
     });
   }
 
   if (clearBtn) {
-    const doClear = () => { if (input) input.value = ''; query = ''; render(); if (input) input.focus(); };
+    const doClear = () => { if (input) input.value = ''; raw = ''; query = ''; render(); if (input) input.focus(); };
     clearBtn.addEventListener('click', doClear);
     clearBtn.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doClear(); }
@@ -162,10 +167,31 @@
     });
   }
 
-  if (emptyBtn) emptyBtn.addEventListener('click', () => resetAll(true));
     /* Deplier est un aller simple pour la session : re-replier tout seul apres
      une recherche effacee serait vecu comme une perte de contexte. */
   if (allCard) allCard.addEventListener('click', e => { e.preventDefault(); expanded = true; render(); });
+
+  /* Un cul-de-sac est un mauvais ecran vide. Les suggestions sont les modeles
+     coches "Populaire" dans le CMS : elles restent justes sans etre codees en dur. */
+  const popular = popBand
+    ? [...popBand.querySelectorAll('.catalog_model')].map(el => el.textContent.trim())
+    : [];
+  suggestEls.forEach((el, i) => {
+    const label = popular[i];
+    if (!label) { el.hidden = true; return; }
+    el.hidden = false;
+    el.textContent = label;
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    const pick = () => {
+      if (input) { input.value = label; input.focus(); }
+      raw = label; query = norm(label); brand = ''; render();
+    };
+    el.addEventListener('click', pick);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+    });
+  });
 
   render();
 })();

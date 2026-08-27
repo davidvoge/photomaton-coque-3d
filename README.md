@@ -32,8 +32,8 @@ Le module a besoin d'un import map dans le `<head>` de la page, car les addons T
 Puis, dans la section :
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v3/scene.js"></script>
-<script defer src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v3/catalogue.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v4/scene.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v4/catalogue.js"></script>
 ```
 
 Le `.glb` est résolu relativement à `scene.js` via `import.meta.url`, il n'y a donc rien d'autre à câbler.
