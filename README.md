@@ -8,6 +8,7 @@ Servis gratuitement par jsDelivr depuis ce dépôt public.
 
 | Fichier | Rôle |
 |---|---|
+| `navbar.js` | Navbar fixe, fond blanc au scroll (script classique). |
 | `faq.js` | Accordeon de la FAQ (script classique). |
 | `catalogue.js` | Recherche et filtre par marque du catalogue de modeles (script classique, pas un module). |
 | `scene.js` | Module ES Three.js : scène, coque, rouleau de texte. Lit les moments dans le DOM (Collection List Webflow). |
@@ -33,8 +34,8 @@ Le module a besoin d'un import map dans le `<head>` de la page, car les addons T
 Puis, dans la section :
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v5/scene.js"></script>
-<script defer src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v5/catalogue.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v6/scene.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/davidvoge/photomaton-coque-3d@v6/catalogue.js"></script>
 ```
 
 Le `.glb` est résolu relativement à `scene.js` via `import.meta.url`, il n'y a donc rien d'autre à câbler.
